@@ -60,3 +60,26 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# JAX Swift Client specific
+# Generated Protocol Buffer files (these should be generated, not committed)
+Sources/JaxSwiftClient/Generated/
+
+# Certificate files for mTLS
+*.crt
+*.key
+*.pem
+certs/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
