@@ -1,74 +1,69 @@
 #!/bin/bash
 
-# Script to generate Swift gRPC code from Protocol Buffer definitions
-# This script assumes the proto files are available in the api/proto directory
+# Script to generate Swift code from protobuf definitions
+# This script should be run from the root of the Swift client directory
 
 set -e
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-echo -e "${GREEN}Generating Swift gRPC code from Protocol Buffer definitions...${NC}"
+echo "🔧 Generating Swift code from protobuf definitions..."
 
 # Check if protoc is installed
 if ! command -v protoc &> /dev/null; then
-    echo -e "${RED}Error: protoc is not installed. Please install Protocol Buffers compiler.${NC}"
-    echo "On macOS: brew install protobuf"
-    echo "On Ubuntu: apt-get install protobuf-compiler"
+    echo "❌ protoc is not installed. Please install Protocol Buffers compiler."
+    echo "   On macOS: brew install protobuf"
     exit 1
 fi
 
-# Check if protoc-gen-grpc-swift is installed
-if ! command -v protoc-gen-grpc-swift-2 &> /dev/null; then
-    echo -e "${RED}Error: protoc-gen-grpc-swift-2 is not installed.${NC}"
-    echo "Install with: brew install grpc-swift"
-    exit 1
-fi
-
-# Check if protoc-gen-swift is installed
+# Check if protoc-gen-swift is available
 if ! command -v protoc-gen-swift &> /dev/null; then
-    echo -e "${RED}Error: protoc-gen-swift is not installed.${NC}"
-    echo "Install with: brew install swift-protobuf"
+    echo "❌ protoc-gen-swift is not installed. Please install Swift Protobuf."
+    echo "   On macOS: brew install swift-protobuf"
     exit 1
 fi
 
-# Create output directory
-OUTPUT_DIR="Sources/JaxSwiftClient/Generated"
-mkdir -p "$OUTPUT_DIR"
-
-# Proto files directory (relative to this script)
-PROTO_DIR="../../api/proto"
-
-# Check if proto directory exists
-if [ ! -d "$PROTO_DIR" ]; then
-    echo -e "${RED}Error: Proto directory not found at $PROTO_DIR${NC}"
-    echo "Make sure you're running this script from the swift client directory"
+# Check if protoc-gen-grpc-swift is available
+if ! command -v protoc-gen-grpc-swift &> /dev/null; then
+    echo "❌ protoc-gen-grpc-swift is not installed. Please install gRPC Swift."
+    echo "   On macOS: brew install grpc-swift"
     exit 1
 fi
 
-echo -e "${YELLOW}Proto directory: $PROTO_DIR${NC}"
-echo -e "${YELLOW}Output directory: $OUTPUT_DIR${NC}"
+# Create output directory if it doesn't exist
+mkdir -p Sources/JaxSwiftClient/Generated
 
-# Generate Swift code for market service
-echo -e "${GREEN}Generating market service code...${NC}"
+# Generate Swift code from protobuf files
+echo "📝 Generating Swift code..."
+
+# Find the correct path for protoc-gen-grpc-swift
+GRPC_SWIFT_PLUGIN=$(find /usr/local -name "protoc-gen-grpc-swift-2" 2>/dev/null | head -1)
+
+if [ -z "$GRPC_SWIFT_PLUGIN" ]; then
+    echo "❌ Could not find protoc-gen-grpc-swift-2 plugin"
+    exit 1
+fi
+
+echo "🔍 Using gRPC Swift plugin: $GRPC_SWIFT_PLUGIN"
+
+# Generate code for market service
+echo "📊 Generating market service code..."
 protoc \
-    --proto_path="$PROTO_DIR" \
-    --swift_out="$OUTPUT_DIR" \
-    --plugin=protoc-gen-grpc-swift=/usr/local/bin/protoc-gen-grpc-swift-2 \
-    --grpc-swift_out=Client=true,Server=false,Visibility=Public:"$OUTPUT_DIR" \
-    "$PROTO_DIR/market/v1/market.proto"
+    --swift_out=Sources/JaxSwiftClient/Generated \
+    --plugin=protoc-gen-grpc-swift="$GRPC_SWIFT_PLUGIN" \
+    --grpc-swift_out=Sources/JaxSwiftClient/Generated \
+    market/v1/market.proto
 
-# Generate Swift code for option service
-echo -e "${GREEN}Generating option service code...${NC}"
+# Generate code for option service
+echo "🎯 Generating option service code..."
 protoc \
-    --proto_path="$PROTO_DIR" \
-    --swift_out="$OUTPUT_DIR" \
-    --plugin=protoc-gen-grpc-swift=/usr/local/bin/protoc-gen-grpc-swift-2 \
-    --grpc-swift_out=Client=true,Server=false,Visibility=Public:"$OUTPUT_DIR" \
-    "$PROTO_DIR/option/v1/option.proto"
+    --swift_out=Sources/JaxSwiftClient/Generated \
+    --plugin=protoc-gen-grpc-swift="$GRPC_SWIFT_PLUGIN" \
+    --grpc-swift_out=Sources/JaxSwiftClient/Generated \
+    option/v1/option.proto
 
-echo -e "${GREEN}✅ Swift gRPC code generation completed successfully!${NC}"
-echo -e "${YELLOW}Generated files are in: $OUTPUT_DIR${NC}"
+echo "✅ Swift code generation completed!"
+echo "📁 Generated files:"
+find Sources/JaxSwiftClient/Generated -name "*.swift" | sort
+
+echo ""
+echo "🚀 You can now build the project with: swift build"
+

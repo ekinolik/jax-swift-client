@@ -1,31 +1,41 @@
 // swift-tools-version: 5.9
-// The swift-tools-version declares the minimum version of Swift required to build this package.
-
 import PackageDescription
 
 let package = Package(
     name: "JaxSwiftClient",
     platforms: [
-        .macOS(.v10_15),
-        .iOS(.v13),
-        .watchOS(.v6),
-        .tvOS(.v13)
+        .iOS(.v17),
+        .macOS(.v14)
     ],
     products: [
         .library(
             name: "JaxSwiftClient",
-            targets: ["JaxSwiftClient"]),
+            targets: ["JaxSwiftClient"]
+        ),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/grpc/grpc-swift.git", from: "1.20.0"),
+        .package(url: "https://github.com/apple/swift-protobuf.git", from: "1.20.0"),
+        .package(url: "https://github.com/apple/swift-nio.git", from: "2.40.0"),
+        .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.20.0"),
+        .package(url: "https://github.com/apple/swift-log.git", from: "1.0.0")
+    ],
     targets: [
         .target(
             name: "JaxSwiftClient",
-            dependencies: [],
-            path: "Sources"
+            dependencies: [
+                .product(name: "GRPC", package: "grpc-swift"),
+                .product(name: "SwiftProtobuf", package: "swift-protobuf"),
+                .product(name: "NIO", package: "swift-nio"),
+                .product(name: "NIOSSL", package: "swift-nio-ssl"),
+                .product(name: "Logging", package: "swift-log")
+            ],
+            path: "Sources/JaxSwiftClient"
         ),
         .testTarget(
             name: "JaxSwiftClientTests",
-            dependencies: ["JaxSwiftClient"]
+            dependencies: ["JaxSwiftClient"],
+            path: "Tests/JaxSwiftClientTests"
         ),
     ]
 )
